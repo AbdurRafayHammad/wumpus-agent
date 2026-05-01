@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wumpus World - Logic Agent</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">🧠</span>
+                <h1>Wumpus World <span class="highlight">Logic Agent</span></h1>
+            </div>
+            <div class="header-actions">
+                <button id="btn-help" class="btn btn-outline">❓ How It Works</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Panel: Controls & Metrics -->
+            <aside class="control-panel">
+                <!-- Grid Configuration -->
+                <section class="panel-section">
+                    <h3>🗺️ Grid Configuration</h3>
+                    <div class="config-grid">
+                        <div class="input-group">
+                            <label for="grid-rows">Rows</label>
+                            <input type="number" id="grid-rows" min="4" max="8" value="4">
+                        </div>
+                        <div class="input-group">
+                            <label for="grid-cols">Columns</label>
+                            <input type="number" id="grid-cols" min="4" max="8" value="4">
+                        </div>
+                        <div class="input-group">
+                            <label for="pit-prob">Pit Probability</label>
+                            <input type="number" id="pit-prob" min="0.1" max="0.4" step="0.05" value="0.2">
+                        </div>
+                    </div>
+                    <button id="btn-new-game" class="btn btn-primary btn-full">🎲 New Episode</button>
+                </section>
+
+                <!-- Agent Controls -->
+                <section class="panel-section">
+                    <h3>🤖 Agent Controls</h3>
+                    <div class="agent-controls">
+                        <button id="btn-step" class="btn btn-accent">➡️ Step Forward</button>
+                        <button id="btn-auto" class="btn btn-success">▶️ Auto Run</button>
+                        <button id="btn-reset" class="btn btn-warning">🔄 Reset Agent</button>
+                    </div>
+                    <div class="speed-control">
+                        <label for="auto-speed">Auto Speed</label>
+                        <input type="range" id="auto-speed" min="100" max="2000" value="800" step="100">
+                        <span id="speed-value">800ms</span>
+                    </div>
+                </section>
+
+                <!-- Current Percepts -->
+                <section class="panel-section">
+                    <h3>👁️ Current Percepts</h3>
+                    <div id="percepts-display" class="percepts-box">
+                        <div class="percept-item empty">No percepts yet...</div>
+                    </div>
+                </section>
+
+                <!-- Inference Metrics -->
+                <section class="panel-section">
+                    <h3>📊 Inference Metrics</h3>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-value" id="metric-resolution-steps">0</div>
+                            <div class="metric-label">Resolution Steps</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="metric-kb-clauses">0</div>
+                            <div class="metric-label">KB Clauses</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="metric-cells-visited">0</div>
+                            <div class="metric-label">Cells Visited</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="metric-safe-deduced">0</div>
+                            <div class="metric-label">Safe Deduced</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Legend -->
+                <section class="panel-section">
+                    <h3>🎨 Legend</h3>
+                    <div class="legend-grid">
+                        <div class="legend-item"><span class="legend-color safe"></span> Safe (Proven)</div>
+                        <div class="legend-item"><span class="legend-color unknown"></span> Unknown</div>
+                        <div class="legend-item"><span class="legend-color visited"></span> Visited</div>
+                        <div class="legend-item"><span class="legend-color pit"></span> Confirmed Pit</div>
+                        <div class="legend-item"><span class="legend-color wumpus"></span> Wumpus</div>
+                        <div class="legend-item"><span class="legend-color agent"></span> Agent Position</div>
+                        <div class="legend-item"><span class="legend-color gold"></span> Gold</div>
+                        <div class="legend-item"><span class="legend-color breeze"></span> Breeze Percept</div>
+                        <div class="legend-item"><span class="legend-color stench"></span> Stench Percept</div>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- Center: Game Grid -->
+            <section class="game-area">
+                <div class="game-status-bar">
+                    <div class="status-item" id="status-text">Ready to start. Click "New Episode" to begin.</div>
+                    <div class="status-item" id="agent-status">🤖 Agent: Idle</div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="game-canvas"></canvas>
+                </div>
+                <div class="game-info">
+                    <div class="info-item">Episode: <span id="episode-num">1</span></div>
+                    <div class="info-item">Score: <span id="score">0</span></div>
+                    <div class="info-item">Moves: <span id="moves">0</span></div>
+                    <div class="info-item">Status: <span id="game-status">Waiting</span></div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Knowledge Base & Resolution Log -->
+            <aside class="kb-panel">
+                <section class="panel-section">
+                    <h3>📚 Knowledge Base (CNF)</h3>
+                    <div id="kb-display" class="kb-box">
+                        <div class="kb-empty">KB is empty. Start a new episode.</div>
+                    </div>
+                </section>
+
+                <section class="panel-section">
+                    <h3>🔍 Resolution Log</h3>
+                    <div id="resolution-log" class="log-box">
+                        <div class="log-empty">No inferences yet...</div>
+                    </div>
+                </section>
+
+                <section class="panel-section">
+                    <h3>🗺️ Agent's Mental Map</h3>
+                    <div id="mental-map" class="mental-map-box">
+                        <div class="mental-empty">Agent has no knowledge yet...</div>
+                    </div>
+                </section>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>🧠 How the Wumpus Logic Agent Works</h2>
+            <div class="help-content">
+                <h3>Propositional Logic Engine</h3>
+                <p>The agent maintains a Knowledge Base (KB) in <strong>Conjunctive Normal Form (CNF)</strong>. Each percept generates logical rules:</p>
+                <code>B<sub>1,1</sub> ⇔ P<sub>1,2</sub> ∨ P<sub>2,1</sub></code>
+                <p>Before moving, the agent asks: <em>"Is cell (x,y) safe?"</em> by attempting to prove <code>¬P<sub>x,y</sub> ∧ ¬W<sub>x,y</sub></code> using <strong>Resolution Refutation</strong>.</p>
+
+                <h3>Resolution Refutation</h3>
+                <ol>
+                    <li>Convert query to CNF and negate it</li>
+                    <li>Add negated query to the KB</li>
+                    <li>Resolve clauses until contradiction (empty clause) found</li>
+                    <li>If contradiction → cell is SAFE</li>
+                    <li>If no contradiction → cell status unknown</li>
+                </ol>
+
+                <h3>Percepts</h3>
+                <ul>
+                    <li><strong>Breeze (💨)</strong>: Adjacent to a Pit</li>
+                    <li><strong>Stench (👃)</strong>: Adjacent to the Wumpus</li>
+                    <li><strong>Glitter (✨)</strong>: Gold is here!</li>
+                    <li><strong>Bump (🧱)</strong>: Hit a wall</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="logic-engine.js"></script>
+    <script src="renderer.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

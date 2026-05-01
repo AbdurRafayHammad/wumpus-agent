@@ -4,7 +4,7 @@ A web-based Knowledge-Based Agent that navigates a Wumpus World using **Proposit
 
 
 ##  Live Demo
-wumpus-agent-ehkfcdm9j-abdurrafayhammads-projects.vercel.app
+https://wumpus-agent-ehkfcdm9j-abdurrafayhammads-projects.vercel.app/
 ##  Overview
 
 This project implements a complete Knowledge-Based Agent for the classic Wumpus World problem:
